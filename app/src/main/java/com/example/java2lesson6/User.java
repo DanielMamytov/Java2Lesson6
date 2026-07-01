@@ -1,13 +1,21 @@
 package com.example.java2lesson6;
 
-public class User {
+import java.io.Serializable;
+
+public class User implements Serializable {
 
     private String name;
     private String profession;
 
-    public User(String name, String profession){
+    private String avatarUrl;
+
+    private String description;
+
+    public User(String name, String profession, String avatarUrl, String description){
         this.name = name;
         this.profession=profession;
+        this.avatarUrl=avatarUrl;
+        this.description = description;
     }
 
     public String getName() {
@@ -24,6 +32,13 @@ public class User {
 
     public void setProfession(String profession) {
         this.profession = profession;
+    }
+
+    public String getAvatarUrl() {
+        return avatarUrl;
+    }
+    public String getDescription(){
+        return description;
     }
 
     @Override

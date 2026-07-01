@@ -9,38 +9,39 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+import com.example.java2lesson6.databinding.ItemUserBinding;
+
 import java.util.List;
 
 public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder> {
 
 
-    private List<User> userList;
+    private final List<User> userList;
+    private final OnUserClickListener userClickListener;
 
-    public UserAdapter(List<User> userList){
+    public UserAdapter(List<User> userList, OnUserClickListener userClickListener) {
         this.userList = userList;
+        this.userClickListener = userClickListener;
+
     }
 
     @NonNull
     @Override
     public UserViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater
-                .from(parent.getContext())
-                .inflate(R.layout.item_user, parent, false);
+        ItemUserBinding binding = ItemUserBinding.inflate(
+                LayoutInflater.from(parent.getContext()),
+                parent,
+                false
+        );
 
-        return  new UserViewHolder(view);
+        return new UserViewHolder(binding);
     }
 
     @Override
     public void onBindViewHolder(@NonNull UserViewHolder holder, int position) {
-        User current = userList.get(position);
-
-        holder.textViewName.setText(current.getName());
-        holder.textViewProfession.setText(current.getProfession());
-
-        holder.itemView.setOnClickListener(view ->{
-            Toast.makeText(view.getContext(), "You clicked on -" + current.getName(), Toast.LENGTH_SHORT).show();
-        });
-
+        User user = userList.get(position);
+        holder.bind(user);
     }
 
     @Override
@@ -48,14 +49,48 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
         return userList.size();
     }
 
-    public static class UserViewHolder extends RecyclerView.ViewHolder{
-        TextView textViewName;
-        TextView textViewProfession;
-        public UserViewHolder(@NonNull View itemView) {
-            super(itemView);
+    private void deleteItem(int position){
+        if (position == RecyclerView.NO_POSITION){
+            return;
+        }
+        userList.remove(position);
+        notifyItemRemoved(position);
+    }
 
-            textViewName = itemView.findViewById(R.id.textViewName);
-            textViewProfession = itemView.findViewById(R.id.textViewProfession);
+    public void addItem(User user) {
+        userList.add(user);
+
+        int newPosition = userList.size() - 1;
+        notifyItemInserted(newPosition);
+    }
+
+    public class UserViewHolder extends RecyclerView.ViewHolder {
+
+        private final ItemUserBinding binding;
+
+
+        public UserViewHolder(ItemUserBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
+
+        }
+
+        public void bind(User user) {
+            binding.tvName.setText(user.getName());
+            binding.tvAge.setText(String.valueOf(user.getProfession()));
+
+            Glide.with(binding.ivAvatar)
+                    .load(user.getAvatarUrl())
+                    .centerCrop()
+                    .into(binding.ivAvatar);
+
+            binding.getRoot().setOnClickListener(view ->{
+                userClickListener.onUserClick(user);
+            });
+            binding.ivDelete.setOnClickListener(view ->{
+                int position = getAdapterPosition();
+                deleteItem(position);
+            });
         }
     }
 }
